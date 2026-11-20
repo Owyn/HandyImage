@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.11.08
+// @version		2026.11.20
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -2891,9 +2891,9 @@ function makeworld()
 	case "imgmaid.net":
 	case "pic-maniac.com":
 	case "coreimg.net":
-	case "imx.to":
+	case "imx.to": // all the domains above this one seem to be dead
 		j = true;
-		i = q('input[type="submit"]');
+		i = q('button[type="submit"]');
 		dp=true;
 		if(i)
 		{
