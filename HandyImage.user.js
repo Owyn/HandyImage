@@ -949,6 +949,7 @@
 // @match		https://pixho.st/show/*
 // @match		https://img4k.net/image/*
 // @match		https://imgpv.com/*/*.html
+// @match		https://imgtraffic.com/z-*.html
 // ==/UserScript==
 
 "use strict";
@@ -2266,6 +2267,7 @@ function makeworld()
 	case "mepic.ru":
 	case "postto.me":
 	case "iimg.su":
+	case "imgtraffic.com":
 		i = q('img[src*="' + iurl + '"]');
 		break;
 	case "ask.fm":
