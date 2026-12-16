@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.12.06
+// @version		2026.12.16
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -950,6 +950,7 @@
 // @match		https://img4k.net/image/*
 // @match		https://imgpv.com/*/*.html
 // @match		https://imgtraffic.com/z-*.html
+// @match		*://*.girlspic.net/image/*
 // ==/UserScript==
 
 "use strict";
@@ -3075,6 +3076,7 @@ function makeworld()
 	case "img.folluo.me":
 	case "sizzlingclicks.com":
 	case "imgsha.com":
+	case "girlspic.net":
 		i = q('img[data-load="full"]');
 		break;
 	case "yapx.ru":
