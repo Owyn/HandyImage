@@ -981,9 +981,6 @@ if (type === "image" || type === "video")
 }
 if(history.length !== 1 && document.referrer)
 {
-	// Pixhost redirects between pixhost.cc / pixhost.to, and cross-origin redirects trim the referrer to the origin (e.g. "https://pixhost.to/"),
-	// which looks like the site's main page and made the script bail out on legitimate thumbnail clicks.
-	// Pixhost's main page is just an upload form (no image preview), so this check is not needed there anyway.
 	let is_pixhost = /(^|\.)(pixhost\.to|pixhost\.cc|pixho\.st)$/i.test(window.location.hostname);
 	if(!is_pixhost && document.referrer.lastIndexOf(window.location.hostname) != -1 && document.referrer.lastIndexOf(window.location.hostname) +1 == document.referrer.length - window.location.hostname.length)
 	{
@@ -1516,13 +1513,8 @@ function makeworld()
 	case "pixhost.to":
 	case "pixhost.cc":
 	case "pixho.st":
-		// new Pixhost layout: full image is preloaded in <head> and shown as img#image in body.
-		// Gallery items (pswp_items) live in an inline <script>, and the page has no other full-size <img>,
-		// so prefer the preload link (works at document-start), then img#image, then any /images/ img on pixhost subdomains.
 		if(FireFox && document.readyState === "loading")
 		{
-			// ws() only stops the parser in Chrome; in Firefox replacing documentElement while HTML is still being parsed
-			// makes the page reload endlessly. Wait until parsing finishes (the retry timer will call makeworld again).
 			break;
 		}
 		i = document.head?.querySelector('link[rel="preload"][as="image"][href*="/images/"]');
