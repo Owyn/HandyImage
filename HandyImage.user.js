@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.12.16
+// @version		2026.12.17
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -3154,11 +3154,15 @@ function makeworld()
 		}
 	case "vipr.im":
 		j = true;
-		i = q("a.ddownloader[download]");
-		if(i)
+		i = q("img.pic");
+		if(!i)
 		{
-			i.src = i.href;
-			break;
+			i = q("a.ddownloader[download]");
+			if(i)
+			{
+				i.src = i.href.replace(/\?.*$/, ""); // drop ?download=1 (Content-Disposition: attachment) so browser displays it instead of downloading
+				break;
+			}
 		}
 		break;
 	default: // dynamic subdomain
