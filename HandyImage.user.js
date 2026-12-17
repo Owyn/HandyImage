@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.12.17
+// @version		2026.12.18
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -979,9 +979,13 @@ if (type === "image" || type === "video")
 	console.warn("Handy isn't needed for directly opened images or videos (if you want it this way - use CenterImage userscript");
 	return false;
 }
-if(history.length !== 1 && document.referrer)
+const prevUrl =
+	window.navigation?.entries()?.[window.navigation.currentEntry?.index - 1]?.url ||
+	window.navigation?.activation?.from?.url ||
+	document.referrer;
+if((window.navigation?.canGoBack ?? history.length !== 1) && prevUrl)
 {
-	if(document.referrer.lastIndexOf(window.location.hostname) != -1 && document.referrer.lastIndexOf(window.location.hostname) +1 == document.referrer.length - window.location.hostname.length)
+	if(prevUrl.lastIndexOf(window.location.hostname) != -1 && prevUrl.lastIndexOf(window.location.hostname) +1 == prevUrl.length - window.location.hostname.length)
 	{
 		console.warn("Handy Image: userscript stopped itself from running INTENTIONALLY: cuz your previous page is websites mainpage so you probably have just uploaded a picture yourself");
 		return false;
