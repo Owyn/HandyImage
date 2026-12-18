@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.12.18
+// @version		2026.12.19
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -1174,7 +1174,16 @@ function onbeforeunload() // back helper
 function makeimage()
 {
 	if(typeof cfg_js !== "string") { console.log("waiting for settings to load to makeimage()"); if(!loadCfg_callbacks.includes(makeimage)){loadCfg_callbacks.push(makeimage);} return false;} // lets wait for stupd async
-	if(cfg_direct === true){let a = protected_createElement('a'); a.setAttribute('href',i.src); a.click(); return false;}
+	let loops = Number(sessionStorage.getItem("hji_loops"));
+	if(loops > 0) {console.warn("Handy Image: infinite loop detected, open images directly option was tried and FAILED and now will be disregarded");}
+	else if (cfg_direct === true)
+	{
+		sessionStorage.setItem("hji_loops", loops + 1);
+		let a = protected_createElement('a');
+		a.setAttribute('href', i.src);
+		a.click();
+		return false;
+	}
 	let css 
  = `:root, body
 {
@@ -1207,6 +1216,7 @@ video::-webkit-media-controls-panel
 	i = protected_createElement(is_video? "video" : "img");
 	i.src = isrc;
 	document.body.appendChild(i);
+	sessionStorage.removeItem("hji_loops");
 	if(!is_video)
 	{
 		protected_addEventListener(i, "click", rescale, true);
@@ -1521,7 +1531,7 @@ function makeworld()
 		i = document.querySelector('meta[property="og:image"], [name="og:image"]');
 		if(i)
 		{
-			cfg_direct = false; // the website disallows opening images directly
+			//cfg_direct = false; // the website disallows opening images directly
 			i.src = i.content.replace('//preview.redd.it', '//i.redd.it'); // HD img if you click the img without zooming first (image name is preserved that way btw)
 		}
 		break;
