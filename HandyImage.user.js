@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name		Handy Image
-// @version		2026.12.19
+// @version		2026.12.23
 // @author		Owyn
 // @contributor	ubless607, bitst0rm
 // @namespace	handyimage
@@ -1642,37 +1642,58 @@ function makeworld()
 		}
 		break;
 	case "redgifs.com":
-		if(!j) // once
+		// Prefer og:video (direct MP4 in page meta) so videos open as video, not poster thumbnail
+		i = document.querySelector('meta[property="og:video"]');
+		if(i && i.content)
 		{
-			console.debug("HJI: setting up wrapper_JSON_parse");
-			let wrapper_JSON_parse = function (json, ...args)
+			i.src = i.content;
+			is_video = true;
+			if(!filename && document.title)
 			{
-				if (typeof json === 'string' && json.includes('"gif":') && document.head && !document.head.querySelector('link[rel="handy_image"]'))
-				{
-					const parsed = wrapper_JSON_parse.originalF(json, ...args);
-					let link = protected_createElement('link');
-					link.rel = 'handy_image';
-					link.href = parsed.gif.urls.hd || parsed.gif.urls.sd;
-					document.head.appendChild(link);
-					console.debug("found redgifs url: " + link.href);
-					console.debug(parsed.gif.urls);
-					filename = "by " + parsed.gif.userName + " - " + parsed.gif.niches.join(" ") + " - " + parsed.gif.tags.join(" ");
-					unsafeWindow.JSON.parse = wrapper_JSON_parse.originalF; // doesn't work for some reason
-					return parsed;
-				}
-				return wrapper_JSON_parse.originalF(json, ...args);
+				filename = document.title.replace(/\s*\|\s*RedGIFs.*/i, "").trim();
 			}
-			if(FireFox && typeof exportFunction === "function")
-			{
-				wrapper_JSON_parse = exportFunction(wrapper_JSON_parse, unsafeWindow); // TM magic
-			}
-			wrapper_JSON_parse.originalF = unsafeWindow.JSON.parse;
-			unsafeWindow.JSON.parse = wrapper_JSON_parse;
 		}
-		else if(document.head)
+		else
 		{
-			i = document.head.querySelector('link[rel="handy_image"]');
-			if(i) i.src = i.href;
+			// Still photo, or meta not ready yet
+			i = document.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
+			if(i && i.content)
+			{
+				i.src = i.content;
+			}
+			else if(!j) // once — legacy API JSON intercept as last resort
+			{
+				console.debug("HJI: setting up wrapper_JSON_parse (redgifs fallback)");
+				let wrapper_JSON_parse = function (json, ...args)
+				{
+					if (typeof json === 'string' && json.includes('"gif":') && document.head && !document.head.querySelector('link[rel="handy_image"]'))
+					{
+						const parsed = wrapper_JSON_parse.originalF(json, ...args);
+						let link = protected_createElement('link');
+						link.rel = 'handy_image';
+						// Prefer video URLs over poster/thumbnail
+						link.href = parsed.gif.urls.hd || parsed.gif.urls.sd || parsed.gif.urls.poster || parsed.gif.urls.thumbnail;
+						document.head.appendChild(link);
+						console.debug("found redgifs url: " + link.href);
+						console.debug(parsed.gif.urls);
+						filename = "by " + parsed.gif.userName + " - " + (parsed.gif.niches || []).join(" ") + " - " + (parsed.gif.tags || []).join(" ");
+						unsafeWindow.JSON.parse = wrapper_JSON_parse.originalF;
+						return parsed;
+					}
+					return wrapper_JSON_parse.originalF(json, ...args);
+				}
+				if(FireFox && typeof exportFunction === "function")
+				{
+					wrapper_JSON_parse = exportFunction(wrapper_JSON_parse, unsafeWindow);
+				}
+				wrapper_JSON_parse.originalF = unsafeWindow.JSON.parse;
+				unsafeWindow.JSON.parse = wrapper_JSON_parse;
+			}
+			else if(document.head)
+			{
+				i = document.head.querySelector('link[rel="handy_image"]');
+				if(i) i.src = i.href;
+			}
 		}
 		j = true;
 		break;
